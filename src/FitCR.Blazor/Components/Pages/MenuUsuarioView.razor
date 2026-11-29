@@ -8,6 +8,18 @@
 
 <h1>Hola, @this.InformationService.UsuarioActual?.Nombre</h1>
 
+<button onclick="@this.PerfilClick">Mi perfil</button>
+<br />
+<button onclick="@this.HistorialClick">Historial</button>
+<br />
+<button onclick="@this.EstadisticasClick">Estadisticas</button>
+<br />
+<button onclick="@this.InsigniasClick">Insignias</button>
+<br />
+<button onclick="@this.ClasesClick">Clases</button>
+<br />
+<button onclick="@this.NotificacionesClick">Notificaciones</button>
+<br />
 <button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
 
 @code
@@ -19,6 +31,36 @@
         {
             NavigationManager.NavigateTo("/");
         }
+    }
+
+    private void PerfilClick()
+    {
+        NavigationManager.NavigateTo("/PerfilView");
+    }
+
+    private void HistorialClick()
+    {
+        NavigationManager.NavigateTo("/HistorialView");
+    }
+
+    private void EstadisticasClick()
+    {
+        NavigationManager.NavigateTo("/EstadisticasView");
+    }
+
+    private void InsigniasClick()
+    {
+        NavigationManager.NavigateTo("/InsigniasView");
+    }
+
+    private void ClasesClick()
+    {
+        NavigationManager.NavigateTo("/ClasesView");
+    }
+
+    private void NotificacionesClick()
+    {
+        NavigationManager.NavigateTo("/NotificacionesView");
     }
 
     // Olvida quien habia entrado y vuelve al inicio.
