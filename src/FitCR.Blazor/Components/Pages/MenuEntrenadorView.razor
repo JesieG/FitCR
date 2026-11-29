@@ -1,6 +1,7 @@
 ﻿@page "/MenuEntrenadorView"
 @using FitCR.Controlador
 @rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
 @inject InformationService InformationService
 
 <PageTitle>Menu del entrenador</PageTitle>
@@ -8,3 +9,24 @@
 <h1>Hola, @this.InformationService.EntrenadorActual?.Nombre</h1>
 
 <p>Tipo de entrenador: @this.InformationService.EntrenadorActual?.Tipo</p>
+
+<button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
+
+@code
+{
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si no hay un entrenador con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.EntrenadorActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // Olvida quien habia entrado y vuelve al inicio.
+    private void CerrarSesionClick()
+    {
+        this.InformationService.PersonaActual = null;
+        NavigationManager.NavigateTo("/");
+    }
+}

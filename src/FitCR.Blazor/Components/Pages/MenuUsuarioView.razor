@@ -1,8 +1,30 @@
 ﻿@page "/MenuUsuarioView"
 @using FitCR.Controlador
 @rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
 @inject InformationService InformationService
 
 <PageTitle>Menu del usuario</PageTitle>
 
 <h1>Hola, @this.InformationService.UsuarioActual?.Nombre</h1>
+
+<button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
+
+@code
+{
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si no hay un usuario con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.UsuarioActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // Olvida quien habia entrado y vuelve al inicio.
+    private void CerrarSesionClick()
+    {
+        this.InformationService.PersonaActual = null;
+        NavigationManager.NavigateTo("/");
+    }
+}
