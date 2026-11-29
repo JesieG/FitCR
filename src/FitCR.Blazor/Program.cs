@@ -1,4 +1,7 @@
 using FitCR.Blazor.Components;
+using FitCR.Controlador;
+using FitCR.Controlador.Abstracciones;
+using FitCR.Modelo;
 
 namespace FitCR.Blazor
 {
@@ -11,6 +14,21 @@ namespace FitCR.Blazor
             // Add services to the container.
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
+
+            // Servicios propios: un lector de datos por cada tipo de dato.
+            builder.Services.AddScoped<IDataHandler<Usuario>, FileHandler<Usuario>>();
+            builder.Services.AddScoped<IDataHandler<Entrenador>, FileHandler<Entrenador>>();
+            builder.Services.AddScoped<IDataHandler<Rutina>, FileHandler<Rutina>>();
+            builder.Services.AddScoped<IDataHandler<Visita>, FileHandler<Visita>>();
+            builder.Services.AddScoped<IDataHandler<Medicion>, FileHandler<Medicion>>();
+            builder.Services.AddScoped<IDataHandler<Clase>, FileHandler<Clase>>();
+            builder.Services.AddScoped<IDataHandler<Meta>, FileHandler<Meta>>();
+            builder.Services.AddScoped<IDataHandler<AumentoPeso>, FileHandler<AumentoPeso>>();
+
+            // Servicios propios: el servicio de informacion y los controladores.
+            builder.Services.AddScoped(typeof(InformationService));
+            builder.Services.AddScoped(typeof(LoginController));
+            builder.Services.AddScoped(typeof(RegistroController));
 
             var app = builder.Build();
 
