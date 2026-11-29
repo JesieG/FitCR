@@ -39,4 +39,5 @@ id,nombre,usuario,contrasena,edad,peso,estatura,rutinas
 37,Gustavo,gus37,gus37123,50,60.2,1.6,{8;99;131;152;177}
 38,Jimena,jim38,jim38123,18,86,1.6,{16;30;76;101;183}
 39,Hector,hec39,hec39123,21,68,1.73,{11;12;77;83;114;204}
-40,Abigail,Abi,Abi0123,14,35,130,{215}
+40,Abigail,Abi,Abi0123,14,35,130,{}
+41,Jesie Gomez,Jesie,jesie0123,25,50,150,{216}

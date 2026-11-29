@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.31903.59
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
@@ -10,6 +10,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitCR.Controlador", "src\FitCR.Controlador\FitCR.Controlador.csproj", "{8F809C6B-AC05-473E-969E-635BA68052D7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitCR.Vista", "src\FitCR.Vista\FitCR.Vista.csproj", "{080FAC70-39F9-49BD-931F-7F5DD93B096B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitCR.Blazor", "src\FitCR.Blazor\FitCR.Blazor.csproj", "{20D6C82A-93F5-4470-9F40-DFC982ABDA76}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -57,6 +59,18 @@ Global
 		{080FAC70-39F9-49BD-931F-7F5DD93B096B}.Release|x64.Build.0 = Release|Any CPU
 		{080FAC70-39F9-49BD-931F-7F5DD93B096B}.Release|x86.ActiveCfg = Release|Any CPU
 		{080FAC70-39F9-49BD-931F-7F5DD93B096B}.Release|x86.Build.0 = Release|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Debug|x64.Build.0 = Debug|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Debug|x86.Build.0 = Debug|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|Any CPU.Build.0 = Release|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|x64.ActiveCfg = Release|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|x64.Build.0 = Release|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|x86.ActiveCfg = Release|Any CPU
+		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -65,5 +79,8 @@ Global
 		{CE7CF566-D439-4C30-AD64-9BC6ABC75958} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{8F809C6B-AC05-473E-969E-635BA68052D7} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{080FAC70-39F9-49BD-931F-7F5DD93B096B} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8BBCD064-299A-4709-ACD0-672FB45E6CC1}
 	EndGlobalSection
 EndGlobal
