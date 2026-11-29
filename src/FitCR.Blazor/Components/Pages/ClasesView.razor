@@ -1,0 +1,50 @@
+﻿@page "/ClasesView"
+@using FitCR.Controlador
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject ClasesController ClasesController
+
+<PageTitle>Clases del gimnasio</PageTitle>
+
+<h1>Clases del gimnasio</h1>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Clase</th>
+            <th>Tipo</th>
+            <th>Entrenador</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var clase in this.InformationService.Clases)
+        {
+            <tr>
+                <td>@clase.Nombre</td>
+                <td>@clase.Tipo</td>
+                <td>@this.ClasesController.ObtenerNombreEntrenador(clase.IdEntrenador)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<br />
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    // Si no hay un usuario con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.UsuarioActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuUsuarioView");
+    }
+}
