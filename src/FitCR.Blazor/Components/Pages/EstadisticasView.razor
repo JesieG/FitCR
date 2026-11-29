@@ -1,0 +1,259 @@
+﻿@page "/EstadisticasView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject EstadisticasController EstadisticasController
+@inject AumentosController AumentosController
+@inject ObjetivosController ObjetivosController
+
+<PageTitle>Estadisticas</PageTitle>
+
+<h1>Estadisticas</h1>
+
+<label>Desde:</label>
+<input type="date" @bind-value="@this.Desde" />
+<label>Hasta:</label>
+<input type="date" @bind-value="@this.Hasta" />
+<button onclick="@this.GenerarClick">Generar</button>
+<br />
+<label>@this.Mensaje</label>
+<br />
+
+<button onclick="@this.VisitantesClick">Visitantes y ausentes</button>
+<button onclick="@this.AumentosClick">Aumento de pesos</button>
+<button onclick="@this.ObjetivosClick">Mejoras en objetivos</button>
+
+@if (this.PestanaActual == "Visitantes y ausentes")
+{
+    <h3>Top 10 de visitantes</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Visitas</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var elemento in this.TopVisitantes)
+            {
+                <tr>
+                    <td>@elemento.Nombre</td>
+                    <td>@elemento.Cantidad</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h3>Top 10 de ausentes</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Visitas</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var elemento in this.TopAusentes)
+            {
+                <tr>
+                    <td>@elemento.Nombre</td>
+                    <td>@elemento.Cantidad</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (this.PestanaActual == "Aumento de pesos")
+{
+    <h3>Aumento de pesos</h3>
+
+    @if (this.AumentosPorEjercicio.Count == 0)
+    {
+        <p>No hay registros de peso en ese rango de fechas.</p>
+    }
+    else
+    {
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Ejercicio</th>
+                    <th>Peso inicial (kg)</th>
+                    <th>Peso final (kg)</th>
+                    <th>Aumento (kg)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var resumen in this.AumentosPorEjercicio)
+                {
+                    <tr>
+                        <td>@resumen.Ejercicio</td>
+                        <td>@FormatearNumero(resumen.PesoInicial)</td>
+                        <td>@FormatearNumero(resumen.PesoFinal)</td>
+                        <td>@FormatearCambio(resumen.Aumento)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@if (this.PestanaActual == "Mejoras en objetivos")
+{
+    <h3>Mejoras en objetivos</h3>
+
+    @if (this.Progresos.Count == 0)
+    {
+        <p>No tiene metas definidas.</p>
+    }
+    else
+    {
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Meta</th>
+                    <th>Objetivo</th>
+                    <th>Al inicio</th>
+                    <th>Al final</th>
+                    <th>Cambio</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var progreso in this.Progresos)
+                {
+                    <tr>
+                        <td>@progreso.Nombre</td>
+                        <td>@FormatearNumero(progreso.Objetivo)</td>
+                        <td>@FormatearNumero(progreso.ValorInicial)</td>
+                        <td>@FormatearNumero(progreso.ValorFinal)</td>
+                        <td>@FormatearCambio(progreso.Cambio)</td>
+                        <td>@progreso.Estado</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+<br />
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    private DateTime Desde { get; set; } = DateTime.Today.AddMonths(-3);
+
+    private DateTime Hasta { get; set; } = DateTime.Today;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private string PestanaActual { get; set; } = "Visitantes y ausentes";
+
+    private List<VisitasPorUsuario> TopVisitantes { get; set; } = new List<VisitasPorUsuario>();
+
+    private List<VisitasPorUsuario> TopAusentes { get; set; } = new List<VisitasPorUsuario>();
+
+    private List<AumentoPorEjercicio> AumentosPorEjercicio { get; set; } = new List<AumentoPorEjercicio>();
+
+    private List<ProgresoObjetivo> Progresos { get; set; } = new List<ProgresoObjetivo>();
+
+    // Por defecto se muestran los ultimos tres meses.
+    protected override void OnInitialized()
+    {
+        var usuario = this.InformationService.UsuarioActual;
+
+        if (usuario == null)
+        {
+            return;
+        }
+
+        this.CargarEstadisticas(usuario);
+    }
+
+    // Si no hay un usuario con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.UsuarioActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // Revisa que el rango de fechas sea valido y, si lo es, vuelve a calcular las estadisticas.
+    private void GenerarClick()
+    {
+        var usuario = this.InformationService.UsuarioActual;
+
+        if (usuario == null)
+        {
+            return;
+        }
+
+        if (!EstadisticasController.RangoValido(this.Desde, this.Hasta))
+        {
+            this.Mensaje = "La fecha inicial no puede ser mayor que la fecha final.";
+            return;
+        }
+
+        this.Mensaje = string.Empty;
+        this.CargarEstadisticas(usuario);
+    }
+
+    // Pide a los controladores la información que se muestra, segun el rango de fechas.
+    private void CargarEstadisticas(Usuario usuario)
+    {
+        this.TopVisitantes = this.EstadisticasController.ObtenerTopVisitantes(this.Desde, this.Hasta);
+        this.TopAusentes = this.EstadisticasController.ObtenerTopAusentes(this.Desde, this.Hasta);
+        this.AumentosPorEjercicio = this.AumentosController.ObtenerAumentosPorEjercicio(usuario, this.Desde, this.Hasta);
+        this.Progresos = this.ObjetivosController.ObtenerProgreso(usuario, this.Desde, this.Hasta);
+    }
+
+    private void VisitantesClick()
+    {
+        this.PestanaActual = "Visitantes y ausentes";
+    }
+
+    private void AumentosClick()
+    {
+        this.PestanaActual = "Aumento de pesos";
+    }
+
+    private void ObjetivosClick()
+    {
+        this.PestanaActual = "Mejoras en objetivos";
+    }
+
+    // Si no hay valor se muestra un guion.
+    private static string FormatearNumero(double? valor)
+    {
+        if (valor == null)
+        {
+            return "-";
+        }
+
+        return valor.Value.ToString("0.0");
+    }
+
+    // Si el valor subio se le pone el signo mas. Si no hay valor se muestra un guion.
+    private static string FormatearCambio(double? cambio)
+    {
+        if (cambio == null)
+        {
+            return "-";
+        }
+
+        if (cambio.Value > 0)
+        {
+            return "+" + cambio.Value.ToString("0.0");
+        }
+
+        return cambio.Value.ToString("0.0");
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuUsuarioView");
+    }
+}
