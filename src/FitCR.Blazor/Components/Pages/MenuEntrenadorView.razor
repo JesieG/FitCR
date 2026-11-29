@@ -1,0 +1,10 @@
+﻿@page "/MenuEntrenadorView"
+@using FitCR.Controlador
+@rendermode RenderMode.InteractiveServer
+@inject InformationService InformationService
+
+<PageTitle>Menu del entrenador</PageTitle>
+
+<h1>Hola, @this.InformationService.EntrenadorActual?.Nombre</h1>
+
+<p>Tipo de entrenador: @this.InformationService.EntrenadorActual?.Tipo</p>

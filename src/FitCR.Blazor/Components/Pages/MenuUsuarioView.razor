@@ -1,0 +1,8 @@
+﻿@page "/MenuUsuarioView"
+@using FitCR.Controlador
+@rendermode RenderMode.InteractiveServer
+@inject InformationService InformationService
+
+<PageTitle>Menu del usuario</PageTitle>
+
+<h1>Hola, @this.InformationService.UsuarioActual?.Nombre</h1>

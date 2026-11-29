@@ -1,7 +1,53 @@
 ﻿@page "/"
+@using FitCR.Controlador
+@using FitCR.Modelo.Enums
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject LoginController LoginController
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Fit.CR</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Fit.CR</h1>
 
-Welcome to your new app.
+<p>Sistema de gestion fitness</p>
+
+<label>Usuario:</label>
+<input @bind-value="@this.NombreUsuario" />
+<br />
+<label>Contrasena:</label>
+<input type="password" @bind-value="@this.Contrasena" />
+<br />
+<button onclick="@this.IngresarClick">Ingresar</button>
+<label>@this.Mensaje</label>
+
+@code
+{
+    private string NombreUsuario { get; set; } = string.Empty;
+
+    private string Contrasena { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    // Revisa el usuario y la contrasena con el controlador y abre el menu segun el rol.
+    private void IngresarClick()
+    {
+        var resultado = LoginController.Login(this.NombreUsuario, this.Contrasena);
+
+        if (!resultado)
+        {
+            this.NombreUsuario = string.Empty;
+            this.Contrasena = string.Empty;
+            this.Mensaje = "Usuario o contrasena incorrectos.";
+            return;
+        }
+
+        if (LoginController.InformationService.PersonaActual?.Rol == Rol.Entrenador)
+        {
+            NavigationManager.NavigateTo("/MenuEntrenadorView");
+        }
+        else
+        {
+            NavigationManager.NavigateTo("/MenuUsuarioView");
+        }
+    }
+}
