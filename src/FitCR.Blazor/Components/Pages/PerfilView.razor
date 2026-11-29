@@ -1,0 +1,75 @@
+﻿@page "/PerfilView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject HistorialController HistorialController
+
+<PageTitle>Mi perfil</PageTitle>
+
+<h1>Mi perfil</h1>
+
+@if (this.UsuarioActual != null)
+{
+    <p>Nombre: @this.UsuarioActual.Nombre</p>
+    <p>Usuario: @this.UsuarioActual.NombreUsuario</p>
+    <p>Edad: @this.UsuarioActual.Edad anos</p>
+    <p>Peso: @this.UsuarioActual.Peso.ToString("0.0") kg</p>
+    <p>Estatura: @this.UsuarioActual.Estatura.ToString("0.00") m</p>
+    <p>IMC: @this.UsuarioActual.Imc.ToString("0.0")</p>
+
+    <h3>Ultima medicion</h3>
+
+    @if (this.UltimaMedicion != null)
+    {
+        <p>Fecha: @this.UltimaMedicion.Fecha.ToString("dd/MM/yyyy")</p>
+        <p>Grasa: @this.UltimaMedicion.Grasa.ToString("0.0") %</p>
+        <p>Musculatura: @this.UltimaMedicion.Musculatura.ToString("0.0") %</p>
+    }
+    else
+    {
+        <p>Todavia no tiene mediciones.</p>
+    }
+}
+
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    private Usuario? UsuarioActual => this.InformationService.UsuarioActual;
+
+    private Medicion? UltimaMedicion { get; set; }
+
+    // Busca la medicion mas reciente del usuario. El controlador devuelve primero la mas reciente.
+    protected override void OnInitialized()
+    {
+        var usuario = this.InformationService.UsuarioActual;
+
+        if (usuario == null)
+        {
+            return;
+        }
+
+        var mediciones = this.HistorialController.ObtenerMediciones(usuario);
+
+        if (mediciones.Count > 0)
+        {
+            this.UltimaMedicion = mediciones[0];
+        }
+    }
+
+    // Si no hay un usuario con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.UsuarioActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuUsuarioView");
+    }
+}
