@@ -1,0 +1,191 @@
+﻿@page "/HistorialView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject HistorialController HistorialController
+@inject AumentosController AumentosController
+
+<PageTitle>Mi historial</PageTitle>
+
+<h1>Mi historial</h1>
+
+<button onclick="@this.VisitasClick">Visitas</button>
+<button onclick="@this.RutinasClick">Ultimas rutinas</button>
+<button onclick="@this.MedicionesClick">Mediciones</button>
+<button onclick="@this.AumentosClick">Control de aumentos</button>
+
+<h3>@this.PestanaActual</h3>
+
+@if (this.PestanaActual == "Visitas")
+{
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var visita in this.Visitas)
+            {
+                <tr>
+                    <td>@visita.Fecha.ToString("dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (this.PestanaActual == "Ultimas rutinas")
+{
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Vigencia hasta</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rutina in this.Rutinas)
+            {
+                <tr>
+                    <td>@rutina.Nombre</td>
+                    <td>@rutina.FechaVigencia.ToString("dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (this.PestanaActual == "Mediciones")
+{
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Peso (kg)</th>
+                <th>Grasa (%)</th>
+                <th>Musculatura (%)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var medicion in this.Mediciones)
+            {
+                <tr>
+                    <td>@medicion.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@medicion.Peso.ToString("0.0")</td>
+                    <td>@medicion.Grasa.ToString("0.0")</td>
+                    <td>@medicion.Musculatura.ToString("0.0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (this.PestanaActual == "Control de aumentos")
+{
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Ejercicio</th>
+                <th>Peso (kg)</th>
+                <th>Aumento (kg)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var registro in this.Aumentos)
+            {
+                <tr>
+                    <td>@registro.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@registro.Ejercicio</td>
+                    <td>@registro.Peso.ToString("0.0")</td>
+                    <td>@FormatearAumento(this.AumentosController.CalcularAumento(registro))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<br />
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    private string PestanaActual { get; set; } = "Visitas";
+
+    private List<Visita> Visitas { get; set; } = new List<Visita>();
+
+    private List<Rutina> Rutinas { get; set; } = new List<Rutina>();
+
+    private List<Medicion> Mediciones { get; set; } = new List<Medicion>();
+
+    private List<AumentoPeso> Aumentos { get; set; } = new List<AumentoPeso>();
+
+    // Pide a los controladores los datos del usuario que inicio sesion.
+    protected override void OnInitialized()
+    {
+        var usuario = this.InformationService.UsuarioActual;
+
+        if (usuario == null)
+        {
+            return;
+        }
+
+        this.Visitas = this.HistorialController.ObtenerVisitas(usuario);
+        this.Rutinas = this.HistorialController.ObtenerUltimasRutinas(usuario);
+        this.Mediciones = this.HistorialController.ObtenerMediciones(usuario);
+        this.Aumentos = this.AumentosController.ObtenerAumentos(usuario);
+    }
+
+    // Si no hay un usuario con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.UsuarioActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private void VisitasClick()
+    {
+        this.PestanaActual = "Visitas";
+    }
+
+    private void RutinasClick()
+    {
+        this.PestanaActual = "Ultimas rutinas";
+    }
+
+    private void MedicionesClick()
+    {
+        this.PestanaActual = "Mediciones";
+    }
+
+    private void AumentosClick()
+    {
+        this.PestanaActual = "Control de aumentos";
+    }
+
+    // Si no hay registro anterior es el primero del ejercicio. Si subio se le pone el signo mas.
+    private static string FormatearAumento(double? aumento)
+    {
+        if (aumento == null)
+        {
+            return "Primer registro";
+        }
+
+        if (aumento.Value > 0)
+        {
+            return "+" + aumento.Value.ToString("0.0");
+        }
+
+        return aumento.Value.ToString("0.0");
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuUsuarioView");
+    }
+}
