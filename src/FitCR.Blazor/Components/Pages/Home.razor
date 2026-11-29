@@ -18,6 +18,8 @@
 <input type="password" @bind-value="@this.Contrasena" />
 <br />
 <button onclick="@this.IngresarClick">Ingresar</button>
+<button onclick="@this.CrearCuentaClick">Crear cuenta</button>
+<br />
 <label>@this.Mensaje</label>
 
 @code
@@ -49,5 +51,10 @@
         {
             NavigationManager.NavigateTo("/MenuUsuarioView");
         }
+    }
+
+    private void CrearCuentaClick()
+    {
+        NavigationManager.NavigateTo("/RegistroView");
     }
 }

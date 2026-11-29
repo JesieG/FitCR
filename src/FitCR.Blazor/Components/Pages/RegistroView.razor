@@ -1,0 +1,80 @@
+﻿@page "/RegistroView"
+@using FitCR.Controlador
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject RegistroController RegistroController
+
+<PageTitle>Crear cuenta</PageTitle>
+
+<h1>Crear cuenta</h1>
+
+<label>Nombre completo:</label>
+<input @bind-value="@this.Nombre" />
+<br />
+<label>Usuario:</label>
+<input @bind-value="@this.NombreUsuario" />
+<br />
+<label>Contrasena:</label>
+<input type="password" @bind-value="@this.Contrasena" />
+<br />
+<label>Edad:</label>
+<input @bind-value="@this.Edad" />
+<br />
+<label>Peso (kg):</label>
+<input @bind-value="@this.Peso" />
+<br />
+<label>Estatura (m):</label>
+<input @bind-value="@this.Estatura" />
+<br />
+<button onclick="@this.RegistrarClick">Registrarse</button>
+<button onclick="@this.VolverClick">Volver</button>
+<br />
+<label>@this.Mensaje</label>
+
+@code
+{
+    private string Nombre { get; set; } = string.Empty;
+
+    private string NombreUsuario { get; set; } = string.Empty;
+
+    private string Contrasena { get; set; } = string.Empty;
+
+    private string Edad { get; set; } = string.Empty;
+
+    private string Peso { get; set; } = string.Empty;
+
+    private string Estatura { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    // Le pasa los datos al controlador, que los valida y guarda el usuario nuevo.
+    private void RegistrarClick()
+    {
+        var resultado = RegistroController.Registrar(
+            this.Nombre,
+            this.NombreUsuario,
+            this.Contrasena,
+            this.Edad,
+            this.Peso,
+            this.Estatura);
+
+        if (!resultado)
+        {
+            this.Mensaje = "No se pudo registrar. Edad, peso y estatura deben ser numeros, o el usuario ya existe.";
+            return;
+        }
+
+        this.Nombre = string.Empty;
+        this.NombreUsuario = string.Empty;
+        this.Contrasena = string.Empty;
+        this.Edad = string.Empty;
+        this.Peso = string.Empty;
+        this.Estatura = string.Empty;
+        this.Mensaje = "Usuario registrado. Ya puede iniciar sesion.";
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/");
+    }
+}
