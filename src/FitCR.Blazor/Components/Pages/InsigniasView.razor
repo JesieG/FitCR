@@ -1,0 +1,112 @@
+﻿@page "/InsigniasView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject InsigniasController InsigniasController
+
+<PageTitle>Mis insignias</PageTitle>
+
+<h1>Mis insignias</h1>
+
+<h3>Insignias de logro</h3>
+
+@if (this.Logros.Count == 0)
+{
+    <p>Todavia no tiene insignias de logro.</p>
+}
+else
+{
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Insignia</th>
+                <th>Por que</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var insignia in this.Logros)
+            {
+                <tr>
+                    <td>@insignia.Nombre</td>
+                    <td>@insignia.Descripcion</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h3>Insignias de la verguenza</h3>
+
+@if (this.Verguenza.Count == 0)
+{
+    <p>No tiene insignias de la verguenza.</p>
+}
+else
+{
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Insignia</th>
+                <th>Por que</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var insignia in this.Verguenza)
+            {
+                <tr>
+                    <td>@insignia.Nombre</td>
+                    <td>@insignia.Descripcion</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<br />
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    private List<Insignia> Logros { get; set; } = new List<Insignia>();
+
+    private List<Insignia> Verguenza { get; set; } = new List<Insignia>();
+
+    // Pide las insignias del usuario y las separa en las de logro y las de la verguenza.
+    protected override void OnInitialized()
+    {
+        var usuario = this.InformationService.UsuarioActual;
+
+        if (usuario == null)
+        {
+            return;
+        }
+
+        foreach (var insignia in this.InsigniasController.ObtenerInsignias(usuario))
+        {
+            if (insignia.EsDeLaVerguenza)
+            {
+                this.Verguenza.Add(insignia);
+            }
+            else
+            {
+                this.Logros.Add(insignia);
+            }
+        }
+    }
+
+    // Si no hay un usuario con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.UsuarioActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuUsuarioView");
+    }
+}
