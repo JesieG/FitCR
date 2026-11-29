@@ -36,6 +36,9 @@ namespace FitCR.Blazor
             builder.Services.AddScoped(typeof(InsigniasController));
             builder.Services.AddScoped(typeof(NotificacionesController));
             builder.Services.AddScoped(typeof(ClasesController));
+            builder.Services.AddScoped(typeof(RutinasController));
+            builder.Services.AddScoped(typeof(MedicionesController));
+            builder.Services.AddScoped(typeof(VisitasController));
 
             var app = builder.Build();
 

@@ -10,6 +10,14 @@
 
 <p>Tipo de entrenador: @this.InformationService.EntrenadorActual?.Tipo</p>
 
+<button onclick="@this.RutinasClick">Rutinas</button>
+<br />
+<button onclick="@this.MedicionesClick">Mediciones</button>
+<br />
+<button onclick="@this.VisitasClick">Visitas</button>
+<br />
+<button onclick="@this.NotificacionesClick">Notificaciones</button>
+<br />
 <button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
 
 @code
@@ -21,6 +29,26 @@
         {
             NavigationManager.NavigateTo("/");
         }
+    }
+
+    private void RutinasClick()
+    {
+        NavigationManager.NavigateTo("/RutinasView");
+    }
+
+    private void MedicionesClick()
+    {
+        NavigationManager.NavigateTo("/MedicionesView");
+    }
+
+    private void VisitasClick()
+    {
+        NavigationManager.NavigateTo("/VisitasView");
+    }
+
+    private void NotificacionesClick()
+    {
+        NavigationManager.NavigateTo("/NotificacionesView");
     }
 
     // Olvida quien habia entrado y vuelve al inicio.
