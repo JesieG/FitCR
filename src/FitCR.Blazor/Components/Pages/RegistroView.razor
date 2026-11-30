@@ -23,7 +23,7 @@
 <label>Peso (kg):</label>
 <input @bind-value="@this.Peso" />
 <br />
-<label>Estatura (m):</label>
+<label>Estatura (cm):</label>
 <input @bind-value="@this.Estatura" />
 <br />
 <button onclick="@this.RegistrarClick">Registrarse</button>
@@ -60,7 +60,7 @@
 
         if (!resultado)
         {
-            this.Mensaje = "No se pudo registrar. Edad, peso y estatura deben ser numeros, o el usuario ya existe.";
+            this.Mensaje = "No se pudo registrar. Revise que la edad, el peso y la estatura sean numeros validos (la estatura en centimetros, por ejemplo 165), o que el usuario no exista ya.";
             return;
         }
 

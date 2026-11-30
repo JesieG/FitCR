@@ -8,6 +8,15 @@ namespace FitCR.Controlador
     /// </summary>
     public class RegistroController
     {
+        // Rangos validos para los datos del registro.
+        private const double EdadMinima = 10;
+        private const double EdadMaxima = 100;
+        private const double PesoMinimo = 20;
+        private const double PesoMaximo = 300;
+        private const double EstaturaMinimaCm = 50;
+        private const double EstaturaMaximaCm = 250;
+        private const double CentimetrosPorMetro = 100;
+
         /// <summary>
         /// Crea el controlador con el servicio que tiene los datos.
         /// </summary>
@@ -22,38 +31,27 @@ namespace FitCR.Controlador
         public InformationService InformationService { get; set; }
 
         /// <summary>
-        /// Valida los datos, crea el usuario y lo guarda en el archivo.
+        /// Valida los datos, crea el usuario y lo guarda en el archivo. La estatura se recibe en centimetros.
         /// </summary>
         /// <returns>True si se registro, false si algun dato no es valido.</returns>
-        public bool Registrar(string nombre, string usuario, string contrasena, string edad, string peso, string estatura)
+        public bool Registrar(string nombre, string usuario, string contrasena, string edad, string peso, string estaturaCm)
         {
-            if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(contrasena))
+            if (!TextosValidos(nombre, usuario, contrasena))
             {
                 return false;
             }
 
-            // La coma separa los datos en el CSV, por eso no se permite en los textos.
-            if (nombre.Contains(',') || usuario.Contains(',') || contrasena.Contains(','))
+            if (!int.TryParse(edad, out int edadNumero) || !EstaEnRango(edadNumero, EdadMinima, EdadMaxima))
             {
                 return false;
             }
 
-            // El peso y la estatura se pueden escribir con coma o con punto.
-            var pesoLimpio = NormalizarDecimal(peso);
-            var estaturaLimpia = NormalizarDecimal(estatura);
-
-            // Edad, peso y estatura tienen que ser numeros mayores que cero.
-            if (!int.TryParse(edad, out int edadNumero) || edadNumero <= 0)
+            if (!LeerEnRango(peso, PesoMinimo, PesoMaximo, out double pesoNumero))
             {
                 return false;
             }
 
-            if (!double.TryParse(pesoLimpio, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double pesoNumero) || pesoNumero <= 0)
-            {
-                return false;
-            }
-
-            if (!double.TryParse(estaturaLimpia, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double estaturaNumero) || estaturaNumero <= 0)
+            if (!LeerEnRango(estaturaCm, EstaturaMinimaCm, EstaturaMaximaCm, out double estaturaEnCm))
             {
                 return false;
             }
@@ -64,18 +62,48 @@ namespace FitCR.Controlador
                 return false;
             }
 
+            // La estatura se escribe en centimetros pero se guarda en metros, que es lo que usa el calculo del IMC.
+            var estaturaMetros = Math.Round(estaturaEnCm / CentimetrosPorMetro, 4);
+
             // El nuevo id es la cantidad de usuarios que ya hay. Empieza sin rutinas.
             var nuevoId = InformationService.Usuarios.Count.ToString();
-            var nuevo = new Usuario(nuevoId, nombre, usuario, contrasena, edad, pesoLimpio, estaturaLimpia, "{}");
+            var nuevo = new Usuario(
+                nuevoId,
+                nombre,
+                usuario,
+                contrasena,
+                edadNumero.ToString(),
+                pesoNumero.ToString(CultureInfo.InvariantCulture),
+                estaturaMetros.ToString(CultureInfo.InvariantCulture),
+                "{}");
             InformationService.Usuarios.Add(nuevo);
 
             return InformationService.UsuarioDataHandler.SaveData(Configuracion.RutaUsuarios, InformationService.Usuarios);
         }
 
-        // Cambia la coma por punto y quita los espacios de los extremos.
-        private static string NormalizarDecimal(string texto)
+        // El nombre, el usuario y la contrasena no pueden estar vacios ni tener comas, porque la coma separa los datos en el CSV.
+        private static bool TextosValidos(string nombre, string usuario, string contrasena)
         {
-            return texto.Trim().Replace(',', '.');
+            if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(contrasena))
+            {
+                return false;
+            }
+
+            return !nombre.Contains(',') && !usuario.Contains(',') && !contrasena.Contains(',');
+        }
+
+        private static bool EstaEnRango(double valor, double minimo, double maximo)
+        {
+            return valor >= minimo && valor <= maximo;
+        }
+
+        // Lee un numero con decimales, con coma o con punto, y revisa que este dentro del rango.
+        private static bool LeerEnRango(string texto, double minimo, double maximo, out double valor)
+        {
+            var limpio = texto.Trim().Replace(',', '.');
+
+            return double.TryParse(limpio, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out valor)
+                && EstaEnRango(valor, minimo, maximo);
         }
 
         // Revisa si el nombre de usuario ya lo tiene un usuario o un entrenador.

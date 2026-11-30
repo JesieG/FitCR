@@ -70,6 +70,14 @@ namespace FitCR.Controlador
             return InformationService.MedicionDataHandler.SaveData(Configuracion.RutaMediciones, InformationService.Mediciones);
         }
 
+        /// <summary>
+        /// Indice de masa corporal de una medicion: se calcula con el peso medido y la estatura del usuario.
+        /// </summary>
+        public static double CalcularImc(Usuario usuario, Medicion medicion)
+        {
+            return usuario.CalcularImc(medicion.Peso);
+        }
+
         // Lee un numero con decimales. Acepta coma o punto, y no acepta negativos ni letras.
         private static bool LeerNumero(string texto, out double numero)
         {

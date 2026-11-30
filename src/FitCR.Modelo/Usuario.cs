@@ -50,23 +50,30 @@ namespace FitCR.Modelo
         public double Estatura { get; set; }
 
         /// <summary>
+        /// Estatura en centimetros, que es como se escribe en el registro.
+        /// </summary>
+        public double EstaturaEnCentimetros => Estatura * 100;
+
+        /// <summary>
         /// Identificadores de las rutinas del usuario.
         /// </summary>
         public List<int> Rutinas { get; set; }
 
         /// <summary>
-        /// Indice de masa corporal: peso entre estatura al cuadrado. Devuelve 0 si no hay estatura.
+        /// Indice de masa corporal con el peso actual del usuario.
         /// </summary>
-        public double Imc
+        public double Imc => CalcularImc(Peso);
+
+        /// <summary>
+        /// Indice de masa corporal para un peso dado: peso entre estatura al cuadrado. Devuelve 0 si no hay estatura.
+        /// </summary>
+        public double CalcularImc(double peso)
         {
-            get
+            if (Estatura > 0)
             {
-                if (Estatura > 0)
-                {
-                    return Peso / (Estatura * Estatura);
-                }
-                return 0;
+                return peso / (Estatura * Estatura);
             }
+            return 0;
         }
 
         /// <summary>
