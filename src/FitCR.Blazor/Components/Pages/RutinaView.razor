@@ -1,0 +1,178 @@
+﻿@page "/RutinasView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject RutinasController RutinasController
+
+<PageTitle>Rutinas</PageTitle>
+
+<h1>Rutinas</h1>
+
+<label>Nombre:</label>
+<input @bind-value="@this.Nombre" />
+<label>Usuario:</label>
+<select @bind="@this.IdUsuario">
+    @foreach (var usuario in this.InformationService.Usuarios)
+    {
+        <option value="@usuario.Id">@usuario.Nombre</option>
+    }
+</select>
+<label>Vigencia hasta:</label>
+<input type="date" @bind-value="@this.Vigencia" />
+<br />
+
+<button onclick="@this.AgregarClick">Agregar</button>
+<button onclick="@this.EditarClick">Editar</button>
+<button onclick="@this.EliminarClick">Eliminar</button>
+<button onclick="@this.VolverClick">Volver</button>
+<br />
+<label>@this.Mensaje</label>
+
+@if (this.Confirmando)
+{
+    <br />
+    <label>Desea eliminar la rutina @this.Seleccionada?.Nombre?</label>
+    <button onclick="@this.ConfirmarEliminarClick">Si, eliminar</button>
+    <button onclick="@this.CancelarEliminarClick">Cancelar</button>
+}
+
+<br />
+<table border="1">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Vigencia hasta</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var rutina in this.InformationService.Rutinas)
+        {
+            <tr>
+                <td>@rutina.Id</td>
+                <td>@rutina.Nombre</td>
+                <td>@this.RutinasController.ObtenerNombreUsuario(rutina.IdUsuario)</td>
+                <td>@rutina.FechaVigencia.ToString("dd/MM/yyyy")</td>
+                <td><button onclick="@(() => this.ElegirClick(rutina))">Elegir</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code
+{
+    private string Nombre { get; set; } = string.Empty;
+
+    private string IdUsuario { get; set; } = string.Empty;
+
+    private DateTime Vigencia { get; set; } = DateTime.Today.AddMonths(1);
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private Rutina? Seleccionada { get; set; }
+
+    private bool Confirmando { get; set; }
+
+    // Deja elegido el primer usuario de la lista para poder agregar de una vez.
+    protected override void OnInitialized()
+    {
+        if (this.InformationService.Usuarios.Count > 0)
+        {
+            this.IdUsuario = this.InformationService.Usuarios[0].Id;
+        }
+    }
+
+    // Si no hay un entrenador con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.EntrenadorActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // Pasa los datos de la rutina elegida a los campos, para poder editarla o eliminarla.
+    private void ElegirClick(Rutina rutina)
+    {
+        this.Seleccionada = rutina;
+        this.Nombre = rutina.Nombre;
+        this.IdUsuario = rutina.IdUsuario;
+        this.Vigencia = rutina.FechaVigencia;
+        this.Confirmando = false;
+        this.Mensaje = $"Rutina elegida: {rutina.Nombre}.";
+    }
+
+    private void AgregarClick()
+    {
+        var usuario = this.RutinasController.BuscarUsuario(this.IdUsuario);
+
+        if (!this.RutinasController.Agregar(this.Nombre, usuario, this.Vigencia))
+        {
+            this.Mensaje = "No se pudo agregar. El nombre no puede estar vacio ni tener comas, hay que elegir un usuario y la vigencia no puede ser una fecha pasada.";
+            return;
+        }
+
+        this.Nombre = string.Empty;
+        this.Mensaje = "Rutina agregada.";
+    }
+
+    private void EditarClick()
+    {
+        if (this.Seleccionada == null)
+        {
+            this.Mensaje = "Elija una rutina de la tabla con el boton Elegir.";
+            return;
+        }
+
+        var usuario = this.RutinasController.BuscarUsuario(this.IdUsuario);
+
+        if (!this.RutinasController.Editar(this.Seleccionada, this.Nombre, usuario, this.Vigencia))
+        {
+            this.Mensaje = "No se pudo editar. El nombre no puede estar vacio ni tener comas, y hay que elegir un usuario.";
+            return;
+        }
+
+        this.Mensaje = "Rutina editada.";
+    }
+
+    // El primer clic solo pregunta. La rutina se elimina cuando se confirma.
+    private void EliminarClick()
+    {
+        if (this.Seleccionada == null)
+        {
+            this.Mensaje = "Elija una rutina de la tabla con el boton Elegir.";
+            return;
+        }
+
+        this.Confirmando = true;
+    }
+
+    private void ConfirmarEliminarClick()
+    {
+        if (!this.RutinasController.Eliminar(this.Seleccionada))
+        {
+            this.Mensaje = "No se pudo eliminar la rutina.";
+            this.Confirmando = false;
+            return;
+        }
+
+        this.Seleccionada = null;
+        this.Nombre = string.Empty;
+        this.Confirmando = false;
+        this.Mensaje = "Rutina eliminada.";
+    }
+
+    private void CancelarEliminarClick()
+    {
+        this.Confirmando = false;
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuEntrenadorView");
+    }
+}
