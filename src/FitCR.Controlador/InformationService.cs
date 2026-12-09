@@ -19,6 +19,7 @@ namespace FitCR.Controlador
         /// <param name="claseDataHandler">Lector de datos de clases.</param>
         /// <param name="metaDataHandler">Lector de datos de metas.</param>
         /// <param name="aumentoDataHandler">Lector de datos de aumentos de peso.</param>
+        /// <param name="administradorDataHandler">Lector de datos de administradores.</param>
         public InformationService(
             IDataHandler<Usuario> usuarioDataHandler,
             IDataHandler<Entrenador> entrenadorDataHandler,
@@ -27,7 +28,8 @@ namespace FitCR.Controlador
             IDataHandler<Medicion> medicionDataHandler,
             IDataHandler<Clase> claseDataHandler,
             IDataHandler<Meta> metaDataHandler,
-            IDataHandler<AumentoPeso> aumentoDataHandler)
+            IDataHandler<AumentoPeso> aumentoDataHandler,
+            IDataHandler<Administrador> administradorDataHandler)
         {
             UsuarioDataHandler = usuarioDataHandler;
             EntrenadorDataHandler = entrenadorDataHandler;
@@ -37,6 +39,7 @@ namespace FitCR.Controlador
             ClaseDataHandler = claseDataHandler;
             MetaDataHandler = metaDataHandler;
             AumentoDataHandler = aumentoDataHandler;
+            AdministradorDataHandler = administradorDataHandler;
 
             Usuarios = UsuarioDataHandler.LoadData(Configuracion.RutaUsuarios);
             Entrenadores = EntrenadorDataHandler.LoadData(Configuracion.RutaEntrenadores);
@@ -46,6 +49,7 @@ namespace FitCR.Controlador
             Clases = ClaseDataHandler.LoadData(Configuracion.RutaClases);
             Metas = MetaDataHandler.LoadData(Configuracion.RutaMetas);
             Aumentos = AumentoDataHandler.LoadData(Configuracion.RutaAumentos);
+            Administradores = AdministradorDataHandler.LoadData(Configuracion.RutaAdministradores);
         }
 
         /// <summary>
@@ -89,6 +93,11 @@ namespace FitCR.Controlador
         public IDataHandler<AumentoPeso> AumentoDataHandler { get; set; }
 
         /// <summary>
+        /// Lector y guardador de datos de administradores.
+        /// </summary>
+        public IDataHandler<Administrador> AdministradorDataHandler { get; set; }
+
+        /// <summary>
         /// Usuarios cargados del archivo.
         /// </summary>
         public List<Usuario> Usuarios { get; set; }
@@ -129,6 +138,11 @@ namespace FitCR.Controlador
         public List<AumentoPeso> Aumentos { get; set; }
 
         /// <summary>
+        /// Administradores cargados del archivo.
+        /// </summary>
+        public List<Administrador> Administradores { get; set; }
+
+        /// <summary>
         /// Persona que inicio sesion. Si no hay nadie, es null.
         /// </summary>
         public Persona? PersonaActual { get; set; }
@@ -142,5 +156,10 @@ namespace FitCR.Controlador
         /// La persona actual como entrenador. Es null si quien entro no es un entrenador.
         /// </summary>
         public Entrenador? EntrenadorActual => PersonaActual as Entrenador;
+
+        /// <summary>
+        /// La persona actual como administrador. Es null si quien entro no es un administrador.
+        /// </summary>
+        public Administrador? AdministradorActual => PersonaActual as Administrador;
     }
 }

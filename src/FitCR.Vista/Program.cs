@@ -43,6 +43,7 @@ namespace FitCR.Vista
             IDataHandler<Clase> claseHandler = new FileHandler<Clase>();
             IDataHandler<Meta> metaHandler = new FileHandler<Meta>();
             IDataHandler<AumentoPeso> aumentoHandler = new FileHandler<AumentoPeso>();
+            IDataHandler<Administrador> administradorHandler = new FileHandler<Administrador>();
 
             var informationService = new InformationService(
                 usuarioHandler,
@@ -52,7 +53,8 @@ namespace FitCR.Vista
                 medicionHandler,
                 claseHandler,
                 metaHandler,
-                aumentoHandler);
+                aumentoHandler,
+                administradorHandler);
             var loginController = new LoginController(informationService);
             var registroController = new RegistroController(informationService);
 

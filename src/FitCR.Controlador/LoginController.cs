@@ -21,7 +21,7 @@ namespace FitCR.Controlador
         public InformationService InformationService { get; set; }
 
         /// <summary>
-        /// Busca al usuario o entrenador y guarda quien entro.
+        /// Busca al usuario, entrenador o administrador y guarda quien entro.
         /// </summary>
         /// <returns>True si los datos son correctos, false si no.</returns>
         public bool Login(string nombreUsuario, string contrasena)
@@ -45,6 +45,15 @@ namespace FitCR.Controlador
                 if (entrenador.NombreUsuario == nombreUsuario && entrenador.Contrasena == contrasena)
                 {
                     InformationService.PersonaActual = entrenador;
+                    return true;
+                }
+            }
+
+            foreach (var administrador in InformationService.Administradores)
+            {
+                if (administrador.NombreUsuario == nombreUsuario && administrador.Contrasena == contrasena)
+                {
+                    InformationService.PersonaActual = administrador;
                     return true;
                 }
             }

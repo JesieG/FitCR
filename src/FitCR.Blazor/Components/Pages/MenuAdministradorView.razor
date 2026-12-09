@@ -1,0 +1,32 @@
+﻿@page "/MenuAdministradorView"
+@using FitCR.Controlador
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Menu del administrador</PageTitle>
+
+<h1>Hola, @this.InformationService.AdministradorActual?.Nombre</h1>
+
+<p>Administracion del gimnasio</p>
+
+<button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
+
+@code
+{
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si no hay un administrador con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.AdministradorActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // Olvida quien habia entrado y vuelve al inicio.
+    private void CerrarSesionClick()
+    {
+        this.InformationService.PersonaActual = null;
+        NavigationManager.NavigateTo("/");
+    }
+}

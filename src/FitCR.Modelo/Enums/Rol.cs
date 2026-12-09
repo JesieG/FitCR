@@ -13,6 +13,11 @@
         /// <summary>
         /// Entrenador del gimnasio o personal.
         /// </summary>
-        Entrenador = 1
+        Entrenador = 1,
+
+        /// <summary>
+        /// Persona que administra el gimnasio: cobra mensualidades y da mantenimiento a las cuentas.
+        /// </summary>
+        Administrador = 2
     }
 }

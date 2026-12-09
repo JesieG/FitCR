@@ -3,7 +3,7 @@
 namespace FitCR.Modelo
 {
     /// <summary>
-    /// Abstraccion de una persona, base para el usuario y el entrenador.
+    /// Abstraccion de una persona, base para el usuario, el entrenador y el administrador.
     /// </summary>
     public abstract class Persona
     {

@@ -43,9 +43,15 @@
             return;
         }
 
-        if (LoginController.InformationService.PersonaActual?.Rol == Rol.Entrenador)
+        var rol = LoginController.InformationService.PersonaActual?.Rol;
+
+        if (rol == Rol.Entrenador)
         {
             NavigationManager.NavigateTo("/MenuEntrenadorView");
+        }
+        else if (rol == Rol.Administrador)
+        {
+            NavigationManager.NavigateTo("/MenuAdministradorView");
         }
         else
         {
