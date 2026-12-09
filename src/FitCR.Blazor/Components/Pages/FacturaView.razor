@@ -1,0 +1,71 @@
+﻿@page "/FacturaView/{IdPago}"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject PagosController PagosController
+
+<PageTitle>Factura</PageTitle>
+
+<h1>Factura</h1>
+
+@if (this.PagoActual == null || !this.PuedeVerla())
+{
+    <p>No se encontro la factura.</p>
+}
+else
+{
+    <p>Factura numero: FAC-@this.PagoActual.Id.PadLeft(4, '0')</p>
+    <p>Fecha: @this.PagoActual.FechaPago.ToString("dd/MM/yyyy")</p>
+    <p>Cliente: @PagosController.BuscarNombreUsuario(this.PagoActual.IdUsuario)</p>
+    <p>Concepto: mensualidad del gimnasio</p>
+    <p>Cubre hasta el: @this.PagoActual.FechaVencimiento.ToString("dd/MM/yyyy")</p>
+    <p>Monto pagado: @this.PagoActual.Monto colones</p>
+}
+
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    [Parameter]
+    public string IdPago { get; set; } = string.Empty;
+
+    // El pago de esta factura. Es null si no existe.
+    private Pago? PagoActual => PagosController.BuscarPago(this.IdPago);
+
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si quien entro no puede ver esta factura, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && !this.PuedeVerla())
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // La factura la ve un administrador, o el usuario al que le pertenece el pago.
+    private bool PuedeVerla()
+    {
+        if (this.InformationService.AdministradorActual != null)
+        {
+            return true;
+        }
+
+        var usuario = this.InformationService.UsuarioActual;
+
+        return usuario != null && this.PagoActual != null && this.PagoActual.IdUsuario == usuario.Id;
+    }
+
+    // El administrador vuelve al cobro y el usuario vuelve a su lista de facturas.
+    private void VolverClick()
+    {
+        if (this.InformationService.AdministradorActual != null)
+        {
+            NavigationManager.NavigateTo("/CobrarMensualidadView");
+        }
+        else
+        {
+            NavigationManager.NavigateTo("/MisFacturasView");
+        }
+    }
+}

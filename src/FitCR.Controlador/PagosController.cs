@@ -34,6 +34,40 @@ namespace FitCR.Controlador
         public InformationService InformationService { get; set; }
 
         /// <summary>
+        /// Busca un pago por su identificador.
+        /// </summary>
+        /// <returns>El pago, o null si no existe.</returns>
+        public Pago? BuscarPago(string idPago)
+        {
+            foreach (var pago in InformationService.Pagos)
+            {
+                if (pago.Id == idPago)
+                {
+                    return pago;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Busca el nombre del usuario con ese identificador.
+        /// </summary>
+        /// <returns>El nombre, o un texto si el usuario ya no existe.</returns>
+        public string BuscarNombreUsuario(string idUsuario)
+        {
+            foreach (var usuario in InformationService.Usuarios)
+            {
+                if (usuario.Id == idUsuario)
+                {
+                    return usuario.Nombre;
+                }
+            }
+
+            return "un usuario";
+        }
+
+        /// <summary>
         /// Busca el ultimo pago del usuario, el que vence mas adelante.
         /// </summary>
         /// <returns>El pago, o null si el usuario nunca ha pagado.</returns>
@@ -50,6 +84,26 @@ namespace FitCR.Controlador
             }
 
             return ultimo;
+        }
+
+        /// <summary>
+        /// Devuelve los pagos del usuario, del mas reciente al mas antiguo.
+        /// </summary>
+        public List<Pago> ObtenerPagosDeUsuario(string idUsuario)
+        {
+            var pagos = new List<Pago>();
+
+            foreach (var pago in InformationService.Pagos)
+            {
+                if (pago.IdUsuario == idUsuario)
+                {
+                    pagos.Add(pago);
+                }
+            }
+
+            pagos.Sort((a, b) => b.FechaPago.CompareTo(a.FechaPago));
+
+            return pagos;
         }
 
         /// <summary>

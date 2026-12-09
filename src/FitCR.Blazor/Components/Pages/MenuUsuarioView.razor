@@ -18,6 +18,8 @@
 <br />
 <button onclick="@this.ClasesClick">Clases</button>
 <br />
+<button onclick="@this.MisFacturasClick">Mis facturas</button>
+<br />
 <button onclick="@this.NotificacionesClick">Notificaciones</button>
 <br />
 <button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
@@ -56,6 +58,11 @@
     private void ClasesClick()
     {
         NavigationManager.NavigateTo("/ClasesView");
+    }
+
+    private void MisFacturasClick()
+    {
+        NavigationManager.NavigateTo("/MisFacturasView");
     }
 
     private void NotificacionesClick()

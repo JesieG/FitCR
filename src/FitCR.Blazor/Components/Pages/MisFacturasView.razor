@@ -1,0 +1,79 @@
+﻿@page "/MisFacturasView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject PagosController PagosController
+
+<PageTitle>Mis facturas</PageTitle>
+
+<h1>Mis facturas</h1>
+
+@if (this.Pagos.Count == 0)
+{
+    <p>Todavia no tienes pagos registrados.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Factura</th>
+                <th>Fecha</th>
+                <th>Monto</th>
+                <th>Cubre hasta</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pago in this.Pagos)
+            {
+                <tr>
+                    <td>FAC-@pago.Id.PadLeft(4, '0')</td>
+                    <td>@pago.FechaPago.ToString("dd/MM/yyyy")</td>
+                    <td>@pago.Monto colones</td>
+                    <td>@pago.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                    <td><button onclick="@(() => this.VerFacturaClick(pago.Id))">Ver factura</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    private List<Pago> Pagos { get; set; } = new List<Pago>();
+
+    // Carga los pagos del usuario que inicio sesion.
+    protected override void OnInitialized()
+    {
+        var usuario = this.InformationService.UsuarioActual;
+
+        if (usuario != null)
+        {
+            this.Pagos = PagosController.ObtenerPagosDeUsuario(usuario.Id);
+        }
+    }
+
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si no hay un usuario con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.UsuarioActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private void VerFacturaClick(string idPago)
+    {
+        NavigationManager.NavigateTo("/FacturaView/" + idPago);
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuUsuarioView");
+    }
+}

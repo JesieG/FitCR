@@ -103,7 +103,7 @@
             return;
         }
 
-        this.Mensaje = "Cobro registrado. La mensualidad vence el " + pago.FechaVencimiento.ToString("dd/MM/yyyy") + ".";
+        NavigationManager.NavigateTo("/FacturaView/" + pago.Id);
     }
 
     private void VolverClick()
