@@ -10,6 +10,8 @@
 
 <p>Administracion del gimnasio</p>
 
+<button onclick="@this.CobrarMensualidadClick">Cobrar mensualidad</button>
+<br />
 <button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
 
 @code
@@ -21,6 +23,11 @@
         {
             NavigationManager.NavigateTo("/");
         }
+    }
+
+    private void CobrarMensualidadClick()
+    {
+        NavigationManager.NavigateTo("/CobrarMensualidadView");
     }
 
     // Olvida quien habia entrado y vuelve al inicio.

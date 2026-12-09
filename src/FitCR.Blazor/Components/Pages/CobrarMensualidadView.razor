@@ -1,0 +1,113 @@
+﻿@page "/CobrarMensualidadView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject PagosController PagosController
+
+<PageTitle>Cobrar mensualidad</PageTitle>
+
+<h1>Cobrar mensualidad</h1>
+
+<label>Usuario:</label>
+<select @bind="@this.IdElegido">
+    <option value="">Elija un usuario</option>
+    @foreach (var usuario in this.InformationService.Usuarios)
+    {
+        <option value="@usuario.Id">@usuario.Nombre (@usuario.NombreUsuario)</option>
+    }
+</select>
+
+<p>@this.ObtenerVigencia()</p>
+
+<p>Monto de la mensualidad: @PagosController.MontoMensualidad colones</p>
+
+<button onclick="@this.CobrarClick">Cobrar</button>
+<button onclick="@this.VolverClick">Volver</button>
+<br />
+<label>@this.Mensaje</label>
+
+@code
+{
+    private string IdElegido { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si no hay un administrador con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.AdministradorActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // Busca el usuario que se eligio en la lista. Si no hay ninguno, devuelve null.
+    private Usuario? ObtenerUsuarioElegido()
+    {
+        foreach (var usuario in this.InformationService.Usuarios)
+        {
+            if (usuario.Id == this.IdElegido)
+            {
+                return usuario;
+            }
+        }
+
+        return null;
+    }
+
+    // Dice hasta cuando esta cubierta la mensualidad del usuario elegido.
+    private string ObtenerVigencia()
+    {
+        var usuario = this.ObtenerUsuarioElegido();
+
+        if (usuario == null)
+        {
+            return string.Empty;
+        }
+
+        var ultimo = PagosController.BuscarUltimoPago(usuario.Id);
+
+        if (ultimo == null)
+        {
+            return "Sin pagos registrados.";
+        }
+
+        return "Mensualidad cubierta hasta el " + ultimo.FechaVencimiento.ToString("dd/MM/yyyy") + ".";
+    }
+
+    // Cobra la mensualidad del usuario elegido y avisa como quedo.
+    private void CobrarClick()
+    {
+        var usuario = this.ObtenerUsuarioElegido();
+
+        if (usuario == null)
+        {
+            this.Mensaje = "Elija un usuario.";
+            return;
+        }
+
+        if (!PagosController.PuedeCobrarse(usuario))
+        {
+            this.Mensaje = "Todavia no se puede cobrar. Solo se cobra cuando la mensualidad ya vencio o faltan "
+                + PagosController.DiasDeAviso + " dias o menos para que venza.";
+            return;
+        }
+
+        var pago = PagosController.Cobrar(usuario);
+
+        if (pago == null)
+        {
+            this.Mensaje = "No se pudo registrar el cobro.";
+            return;
+        }
+
+        this.Mensaje = "Cobro registrado. La mensualidad vence el " + pago.FechaVencimiento.ToString("dd/MM/yyyy") + ".";
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuAdministradorView");
+    }
+}

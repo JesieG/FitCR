@@ -43,5 +43,15 @@ namespace FitCR.Modelo
         /// Fecha hasta la que cubre la mensualidad.
         /// </summary>
         public DateTime FechaVencimiento { get; set; }
+
+        /// <summary>
+        /// Convierte el pago en una linea del CSV.
+        /// </summary>
+        public override string ToString()
+        {
+            return Id + "," + IdUsuario + "," + Monto.ToString(CultureInfo.InvariantCulture) + "," +
+                   FechaPago.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "," +
+                   FechaVencimiento.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
     }
 }
