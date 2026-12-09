@@ -40,6 +40,7 @@ namespace FitCR.Blazor
             builder.Services.AddScoped(typeof(MedicionesController));
             builder.Services.AddScoped(typeof(VisitasController));
             builder.Services.AddScoped<IDataHandler<Administrador>, FileHandler<Administrador>>();
+            builder.Services.AddScoped<IDataHandler<Pago>, FileHandler<Pago>>();
 
             var app = builder.Build();
 

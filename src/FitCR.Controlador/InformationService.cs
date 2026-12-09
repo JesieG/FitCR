@@ -20,6 +20,7 @@ namespace FitCR.Controlador
         /// <param name="metaDataHandler">Lector de datos de metas.</param>
         /// <param name="aumentoDataHandler">Lector de datos de aumentos de peso.</param>
         /// <param name="administradorDataHandler">Lector de datos de administradores.</param>
+        /// <param name="pagoDataHandler">Lector de datos de pagos.</param>
         public InformationService(
             IDataHandler<Usuario> usuarioDataHandler,
             IDataHandler<Entrenador> entrenadorDataHandler,
@@ -29,7 +30,8 @@ namespace FitCR.Controlador
             IDataHandler<Clase> claseDataHandler,
             IDataHandler<Meta> metaDataHandler,
             IDataHandler<AumentoPeso> aumentoDataHandler,
-            IDataHandler<Administrador> administradorDataHandler)
+            IDataHandler<Administrador> administradorDataHandler,
+            IDataHandler<Pago> pagoDataHandler)
         {
             UsuarioDataHandler = usuarioDataHandler;
             EntrenadorDataHandler = entrenadorDataHandler;
@@ -40,6 +42,7 @@ namespace FitCR.Controlador
             MetaDataHandler = metaDataHandler;
             AumentoDataHandler = aumentoDataHandler;
             AdministradorDataHandler = administradorDataHandler;
+            PagoDataHandler = pagoDataHandler;
 
             Usuarios = UsuarioDataHandler.LoadData(Configuracion.RutaUsuarios);
             Entrenadores = EntrenadorDataHandler.LoadData(Configuracion.RutaEntrenadores);
@@ -50,6 +53,7 @@ namespace FitCR.Controlador
             Metas = MetaDataHandler.LoadData(Configuracion.RutaMetas);
             Aumentos = AumentoDataHandler.LoadData(Configuracion.RutaAumentos);
             Administradores = AdministradorDataHandler.LoadData(Configuracion.RutaAdministradores);
+            Pagos = PagoDataHandler.LoadData(Configuracion.RutaPagos);
         }
 
         /// <summary>
@@ -98,6 +102,11 @@ namespace FitCR.Controlador
         public IDataHandler<Administrador> AdministradorDataHandler { get; set; }
 
         /// <summary>
+        /// Lector y guardador de datos de pagos.
+        /// </summary>
+        public IDataHandler<Pago> PagoDataHandler { get; set; }
+
+        /// <summary>
         /// Usuarios cargados del archivo.
         /// </summary>
         public List<Usuario> Usuarios { get; set; }
@@ -141,6 +150,11 @@ namespace FitCR.Controlador
         /// Administradores cargados del archivo.
         /// </summary>
         public List<Administrador> Administradores { get; set; }
+
+        /// <summary>
+        /// Pagos de mensualidades cargados del archivo.
+        /// </summary>
+        public List<Pago> Pagos { get; set; }
 
         /// <summary>
         /// Persona que inicio sesion. Si no hay nadie, es null.

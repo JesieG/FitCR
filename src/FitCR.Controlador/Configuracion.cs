@@ -46,6 +46,11 @@
         public static string RutaAdministradores => Path.Combine(CarpetaFiles, "administradores.csv");
 
         /// <summary>
+        /// Ruta del archivo de pagos.
+        /// </summary>
+        public static string RutaPagos => Path.Combine(CarpetaFiles, "pagos.csv");
+
+        /// <summary>
         /// Ruta del archivo de aumentos de peso.
         /// </summary>
         public static string RutaAumentos => Path.Combine(CarpetaFiles, "aumentos.csv");
