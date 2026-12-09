@@ -65,11 +65,12 @@ namespace FitCR.Controlador
             return new List<Notificacion>();
         }
 
-        // Avisos del usuario: rutinas nuevas, descanso, insignias ganadas e insignias de la verguenza.
+        // Avisos del usuario: mensualidad, rutinas nuevas, descanso, insignias ganadas e insignias de la verguenza.
         private List<Notificacion> ObtenerNotificacionesDeUsuario(Usuario usuario)
         {
             var notificaciones = new List<Notificacion>();
 
+            AgregarAvisoDeMensualidad(notificaciones, usuario);
             AgregarRutinasNuevas(notificaciones, usuario);
 
             var visitasDeLaSemana = EstadisticasController.ContarVisitas(usuario, ObtenerInicioDeSemana(), DateTime.Today);
@@ -91,6 +92,28 @@ namespace FitCR.Controlador
             }
 
             return notificaciones;
+        }
+
+        // Avisa si la mensualidad del usuario ya vencio o vence en los dias de aviso de los pagos.
+        private void AgregarAvisoDeMensualidad(List<Notificacion> notificaciones, Usuario usuario)
+        {
+            var vencimiento = BuscarVencimientoDeMensualidad(usuario);
+
+            if (vencimiento == null)
+            {
+                return;
+            }
+
+            var fecha = vencimiento.Value.Date;
+
+            if (fecha < DateTime.Today)
+            {
+                notificaciones.Add(new Notificacion($"Tu mensualidad vencio el {fecha:dd/MM/yyyy}. Pasa por el gimnasio para pagarla."));
+            }
+            else if (fecha <= DateTime.Today.AddDays(PagosController.DiasDeAviso))
+            {
+                notificaciones.Add(new Notificacion($"Tu mensualidad vence el {fecha:dd/MM/yyyy}. Recuerda pagarla."));
+            }
         }
 
         // Una notificacion por cada rutina que el entrenador le asigno al usuario en los ultimos dias.
@@ -194,6 +217,22 @@ namespace FitCR.Controlador
             }
 
             return ultima;
+        }
+
+        // Fecha hasta la que esta pagada la mensualidad del usuario. Es null si nunca ha pagado.
+        private DateTime? BuscarVencimientoDeMensualidad(Usuario usuario)
+        {
+            DateTime? vencimiento = null;
+
+            foreach (var pago in InformationService.Pagos)
+            {
+                if (pago.IdUsuario == usuario.Id && (vencimiento == null || pago.FechaVencimiento > vencimiento))
+                {
+                    vencimiento = pago.FechaVencimiento;
+                }
+            }
+
+            return vencimiento;
         }
     }
 }

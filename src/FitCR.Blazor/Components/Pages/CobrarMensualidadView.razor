@@ -91,7 +91,7 @@
         if (!PagosController.PuedeCobrarse(usuario))
         {
             this.Mensaje = "Todavia no se puede cobrar. Solo se cobra cuando la mensualidad ya vencio o faltan "
-                + PagosController.DiasDeAviso + " dias o menos para que venza.";
+                + PagosController.DiasDeAviso + " dias o menos para que expire.";
             return;
         }
 
