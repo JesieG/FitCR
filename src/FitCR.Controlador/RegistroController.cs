@@ -75,7 +75,8 @@ namespace FitCR.Controlador
                 edadNumero.ToString(),
                 pesoNumero.ToString(CultureInfo.InvariantCulture),
                 estaturaMetros.ToString(CultureInfo.InvariantCulture),
-                "{}");
+                "{}",
+                "true");
             InformationService.Usuarios.Add(nuevo);
 
             return InformationService.UsuarioDataHandler.SaveData(Configuracion.RutaUsuarios, InformationService.Usuarios);

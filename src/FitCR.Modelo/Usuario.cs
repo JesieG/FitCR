@@ -11,7 +11,7 @@ namespace FitCR.Modelo
         /// <summary>
         /// Crea un usuario a partir de los textos de una linea del CSV.
         /// </summary>
-        public Usuario(string id, string nombre, string usuario, string contrasena, string edad, string peso, string estatura, string rutinas)
+        public Usuario(string id, string nombre, string usuario, string contrasena, string edad, string peso, string estatura, string rutinas, string activo)
         {
             Id = id;
             Nombre = nombre;
@@ -21,6 +21,7 @@ namespace FitCR.Modelo
             Peso = double.Parse(peso, CultureInfo.InvariantCulture);
             Estatura = double.Parse(estatura, CultureInfo.InvariantCulture);
             Rutinas = LeerRutinas(rutinas);
+            Activo = bool.Parse(activo);
             Rol = Rol.Usuario;
         }
 
@@ -60,6 +61,11 @@ namespace FitCR.Modelo
         public List<int> Rutinas { get; set; }
 
         /// <summary>
+        /// Indica si el usuario puede iniciar sesion. El administrador lo puede desactivar.
+        /// </summary>
+        public bool Activo { get; set; }
+
+        /// <summary>
         /// Indice de masa corporal con el peso actual del usuario.
         /// </summary>
         public double Imc => CalcularImc(Peso);
@@ -82,9 +88,10 @@ namespace FitCR.Modelo
         public override string ToString()
         {
             var rutinas = "{" + string.Join(";", Rutinas) + "}";
+            var activo = Activo ? "true" : "false";
             return Id + "," + Nombre + "," + NombreUsuario + "," + Contrasena + "," + Edad + "," +
                    Peso.ToString(CultureInfo.InvariantCulture) + "," +
-                   Estatura.ToString(CultureInfo.InvariantCulture) + "," + rutinas;
+                   Estatura.ToString(CultureInfo.InvariantCulture) + "," + rutinas + "," + activo;
         }
 
         // Convierte el texto "{1;2;3}" en una lista de numeros.
