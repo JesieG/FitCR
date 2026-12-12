@@ -1,0 +1,75 @@
+﻿@page "/DesactivarUsuariosView"
+@using FitCR.Controlador
+@using FitCR.Modelo
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject AdministradorController AdministradorController
+
+<PageTitle>Desactivar usuarios</PageTitle>
+
+<h1>Desactivar usuarios</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Estado</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var usuario in this.InformationService.Usuarios)
+        {
+            <tr>
+                <td>@usuario.Nombre</td>
+                <td>@usuario.NombreUsuario</td>
+                <td>@(usuario.Activo ? "Activo" : "Desactivado")</td>
+                <td>
+                    <button onclick="@(() => this.CambiarEstadoClick(usuario))">
+                        @(usuario.Activo ? "Desactivar" : "Activar")
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p>@this.Mensaje</p>
+
+<button onclick="@this.VolverClick">Volver</button>
+
+@code
+{
+    private string Mensaje { get; set; } = string.Empty;
+
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si no hay un administrador con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.AdministradorActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    // Si el usuario esta activo lo desactiva, y si esta desactivado lo activa.
+    private void CambiarEstadoClick(Usuario usuario)
+    {
+        var nuevoEstado = !usuario.Activo;
+
+        if (AdministradorController.CambiarEstadoDeUsuario(usuario.Id, nuevoEstado))
+        {
+            this.Mensaje = usuario.Nombre + (nuevoEstado ? " quedo activo." : " quedo desactivado.");
+        }
+        else
+        {
+            this.Mensaje = "No se pudo cambiar el estado del usuario.";
+        }
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuAdministradorView");
+    }
+}

@@ -43,6 +43,30 @@ namespace FitCR.Controlador
             return true;
         }
 
+        /// <summary>
+        /// Activa o desactiva a un usuario y lo guarda. Devuelve false si no se pudo cambiar.
+        /// </summary>
+        public bool CambiarEstadoDeUsuario(string idUsuario, bool activo)
+        {
+            var usuario = BuscarUsuario(idUsuario);
+
+            if (usuario == null)
+            {
+                return false;
+            }
+
+            var estadoAnterior = usuario.Activo;
+            usuario.Activo = activo;
+
+            if (!InformationService.UsuarioDataHandler.SaveData(Configuracion.RutaUsuarios, InformationService.Usuarios))
+            {
+                usuario.Activo = estadoAnterior;
+                return false;
+            }
+
+            return true;
+        }
+
         // Busca el usuario con ese id. Devuelve null si no existe.
         private Usuario? BuscarUsuario(string idUsuario)
         {
