@@ -1,0 +1,74 @@
+﻿@page "/ResetearContrasenaView"
+@using FitCR.Controlador
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+@inject AdministradorController AdministradorController
+
+<PageTitle>Resetear contrasena</PageTitle>
+
+<h1>Resetear contrasena</h1>
+
+<label>Usuario</label>
+<select @bind="@this.IdElegido">
+    <option value="">Elija un usuario</option>
+    @foreach (var usuario in this.InformationService.Usuarios)
+    {
+        <option value="@usuario.Id">@usuario.Nombre (@usuario.NombreUsuario)</option>
+    }
+</select>
+<br />
+<label>Contrasena nueva</label>
+<input @bind-value="@this.NuevaContrasena" />
+<br />
+<button onclick="@this.ResetearClick">Resetear</button>
+<button onclick="@this.VolverClick">Volver</button>
+<p>@this.Mensaje</p>
+
+@code
+{
+    private string IdElegido { get; set; } = string.Empty;
+
+    private string NuevaContrasena { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    // Se ejecuta cuando la pagina ya esta activa en la sesion. Si no hay un administrador con la sesion iniciada, se vuelve al inicio.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && this.InformationService.AdministradorActual == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private void ResetearClick()
+    {
+        if (string.IsNullOrEmpty(this.IdElegido))
+        {
+            this.Mensaje = "Elija un usuario.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(this.NuevaContrasena))
+        {
+            this.Mensaje = "Escriba la contrasena nueva.";
+            return;
+        }
+
+        if (AdministradorController.ResetearContrasena(this.IdElegido, this.NuevaContrasena))
+        {
+            this.Mensaje = "La contrasena se cambio.";
+            this.NuevaContrasena = string.Empty;
+        }
+        else
+        {
+            this.Mensaje = "No se pudo cambiar la contrasena. Revise que no tenga comas.";
+        }
+    }
+
+    private void VolverClick()
+    {
+        NavigationManager.NavigateTo("/MenuAdministradorView");
+    }
+}

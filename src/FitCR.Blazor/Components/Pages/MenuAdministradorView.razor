@@ -8,9 +8,9 @@
 
 <h1>Hola, @this.InformationService.AdministradorActual?.Nombre</h1>
 
-<p>Administracion del gimnasio</p>
-
 <button onclick="@this.CobrarMensualidadClick">Cobrar mensualidad</button>
+<br />
+<button onclick="@this.ResetearContrasenaClick">Resetear contrasena</button>
 <br />
 <button onclick="@this.CerrarSesionClick">Cerrar sesion</button>
 
@@ -28,6 +28,11 @@
     private void CobrarMensualidadClick()
     {
         NavigationManager.NavigateTo("/CobrarMensualidadView");
+    }
+
+    private void ResetearContrasenaClick()
+    {
+        NavigationManager.NavigateTo("/ResetearContrasenaView");
     }
 
     // Olvida quien habia entrado y vuelve al inicio.
