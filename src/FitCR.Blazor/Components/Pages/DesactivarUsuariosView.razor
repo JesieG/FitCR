@@ -10,6 +10,8 @@
 
 <h1>Desactivar usuarios</h1>
 
+<p>@this.Mensaje</p>
+
 <table>
     <thead>
         <tr>
@@ -27,7 +29,7 @@
                 <td>@usuario.NombreUsuario</td>
                 <td>@(usuario.Activo ? "Activo" : "Desactivado")</td>
                 <td>
-                    <button onclick="@(() => this.CambiarEstadoClick(usuario))">
+                    <button @onclick="@(() => this.CambiarEstadoClick(usuario))">
                         @(usuario.Activo ? "Desactivar" : "Activar")
                     </button>
                 </td>
@@ -35,8 +37,6 @@
         }
     </tbody>
 </table>
-
-<p>@this.Mensaje</p>
 
 <button onclick="@this.VolverClick">Volver</button>
 
