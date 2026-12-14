@@ -15,18 +15,26 @@ namespace FitCR.Controlador.Tests
         public ServicioDePrueba()
         {
             UsuarioHandler = CrearHandler<Usuario>();
+            EntrenadorHandler = CrearHandler<Entrenador>();
+            RutinaHandler = CrearHandler<Rutina>();
+            VisitaHandler = CrearHandler<Visita>();
+            MedicionHandler = CrearHandler<Medicion>();
+            ClaseHandler = CrearHandler<Clase>();
+            MetaHandler = CrearHandler<Meta>();
+            AumentoHandler = CrearHandler<AumentoPeso>();
+            AdministradorHandler = CrearHandler<Administrador>();
             PagoHandler = CrearHandler<Pago>();
 
             Servicio = new InformationService(
                 UsuarioHandler.Object,
-                CrearHandler<Entrenador>().Object,
-                CrearHandler<Rutina>().Object,
-                CrearHandler<Visita>().Object,
-                CrearHandler<Medicion>().Object,
-                CrearHandler<Clase>().Object,
-                CrearHandler<Meta>().Object,
-                CrearHandler<AumentoPeso>().Object,
-                CrearHandler<Administrador>().Object,
+                EntrenadorHandler.Object,
+                RutinaHandler.Object,
+                VisitaHandler.Object,
+                MedicionHandler.Object,
+                ClaseHandler.Object,
+                MetaHandler.Object,
+                AumentoHandler.Object,
+                AdministradorHandler.Object,
                 PagoHandler.Object);
         }
 
@@ -36,12 +44,52 @@ namespace FitCR.Controlador.Tests
         public InformationService Servicio { get; }
 
         /// <summary>
-        /// Lector simulado de usuarios, para poder cambiar lo que devuelve o revisar cuando se llama.
+        /// Lector simulado de usuarios.
         /// </summary>
         public Mock<IDataHandler<Usuario>> UsuarioHandler { get; }
 
         /// <summary>
-        /// Lector simulado de pagos, para poder cambiar lo que devuelve o revisar cuando se llama.
+        /// Lector simulado de entrenadores.
+        /// </summary>
+        public Mock<IDataHandler<Entrenador>> EntrenadorHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de rutinas.
+        /// </summary>
+        public Mock<IDataHandler<Rutina>> RutinaHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de visitas.
+        /// </summary>
+        public Mock<IDataHandler<Visita>> VisitaHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de mediciones.
+        /// </summary>
+        public Mock<IDataHandler<Medicion>> MedicionHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de clases.
+        /// </summary>
+        public Mock<IDataHandler<Clase>> ClaseHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de metas.
+        /// </summary>
+        public Mock<IDataHandler<Meta>> MetaHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de aumentos de peso.
+        /// </summary>
+        public Mock<IDataHandler<AumentoPeso>> AumentoHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de administradores.
+        /// </summary>
+        public Mock<IDataHandler<Administrador>> AdministradorHandler { get; }
+
+        /// <summary>
+        /// Lector simulado de pagos.
         /// </summary>
         public Mock<IDataHandler<Pago>> PagoHandler { get; }
 
