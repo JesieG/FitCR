@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitCR.Vista", "src\FitCR.Vi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitCR.Blazor", "src\FitCR.Blazor\FitCR.Blazor.csproj", "{20D6C82A-93F5-4470-9F40-DFC982ABDA76}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitCR.Controlador.Tests", "src\FitCR.Controlador.Tests\FitCR.Controlador.Tests.csproj", "{0F70263E-5B06-4B4E-B166-501A70AD6F51}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -71,6 +73,18 @@ Global
 		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|x64.Build.0 = Release|Any CPU
 		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|x86.ActiveCfg = Release|Any CPU
 		{20D6C82A-93F5-4470-9F40-DFC982ABDA76}.Release|x86.Build.0 = Release|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Debug|x64.Build.0 = Debug|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Debug|x86.Build.0 = Debug|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Release|x64.ActiveCfg = Release|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Release|x64.Build.0 = Release|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Release|x86.ActiveCfg = Release|Any CPU
+		{0F70263E-5B06-4B4E-B166-501A70AD6F51}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
